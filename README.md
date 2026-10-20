@@ -1,0 +1,49 @@
+# OtakKonten / OtakPlenger
+
+Aplikasi perencanaan konten dan pemantauan performa media sosial untuk tim dengan beberapa workspace dan cabang. Folder server bernama OtakPlenger; repository tujuan bernama OtakKonten.
+
+<!-- APP-VERSION:START -->
+**Versi pencatatan:** `v0.1.0`  
+**Terakhir diperbarui:** 20 Oktober 2026 (WIB)
+<!-- APP-VERSION:END -->
+
+## Fitur utama
+
+- Workspace, cabang, anggota, dan pembatasan akses admin/manager/staff.
+- Jadwal posting, kalender konten, ide, voting, dan konversi ide menjadi draft.
+- Pencatatan booster/kampanye dan sesi live.
+- Snapshot metrik serta analitik performa TikTok/Instagram, dengan integrasi yang memerlukan konfigurasi dan akses API.
+- Pembuatan caption melalui Gemini, impor konten, dan ekspor XLSX.
+
+Kalender digunakan untuk perencanaan publikasi; aplikasi belum menyediakan auto-publish. Pengambilan metrik dan pembuatan caption memerlukan kredensial provider serta worker yang berjalan. Lihat [panduan lengkap KONTENPRO](docs/KONTENPRO.md).
+
+## Teknologi dan menjalankan lokal
+
+PHP 8.3+, Laravel v13.30.1, Blade, dan Vite. Gunakan versi Node yang sesuai `package.json` dan paket Vite yang terkunci pada proyek.
+
+```bash
+composer install
+npm ci
+cp .env.example .env
+php artisan key:generate
+# Atur koneksi database dan layanan yang dibutuhkan di .env terlebih dahulu.
+php artisan migrate
+npm run build
+php artisan serve
+```
+
+Langkah di atas untuk instalasi lokal baru. Jangan menimpa `.env` server yang sudah berjalan. Konfigurasi database, integrasi, dan kredensial berada di `.env` dan tidak diunggah ke GitHub. Worker antrean dan scheduler perlu dijalankan terpisah untuk fitur yang menggunakannya.
+
+## Versi dan riwayat update
+
+`v0.1.0` adalah awal pencatatan versi pada README, bukan klaim versi rilis historis atau kesiapan produksi. Setiap commit melalui auto-sync server berikutnya menaikkan patch (`v0.1.1`, `v0.1.2`, dst.) dan menambahkan catatan bertanggal WIB. Ini versi snapshot sinkronisasi; tidak membuat tag atau GitHub Release.
+
+Ringkasan otomatis dibentuk dari file dan jenis perubahan. Ringkasan menjelaskan area yang tersentuh, bukan jaminan fitur selesai atau pengujian lulus. Update manual di luar auto-sync perlu dicatat sendiri. Bagian otomatis dikelola server; catatan tambahan dapat ditulis di luar penandanya.
+
+<!-- AUTO-UPDATES:START -->
+| Tanggal (WIB) | Versi | Update |
+| --- | --- | --- |
+| 20 Oktober 2026 | v0.1.0 | Mulai pencatatan versi; README menjelaskan aplikasi, fitur, cara menjalankan, dan riwayat perubahan. |
+<!-- AUTO-UPDATES:END -->
+
+Belum ada commit lokal sebelum pencatatan versi ini; tanggal pengembangan fitur sebelumnya belum dapat ditentukan dari Git.
