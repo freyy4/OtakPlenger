@@ -1,0 +1,10 @@
+[Unit]
+Description=OtakPlenger Laravel scheduler
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/OtakPlenger
+ExecStart=/usr/bin/php /var/www/OtakPlenger/artisan schedule:run

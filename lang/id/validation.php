@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'required' => ':attribute wajib diisi.',
+    'email' => ':attribute harus berupa alamat email yang valid.',
+    'string' => ':attribute harus berupa teks.',
+    'integer' => ':attribute harus berupa bilangan bulat.',
+    'numeric' => ':attribute harus berupa angka.',
+    'array' => ':attribute harus berupa daftar.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'unique' => ':attribute sudah digunakan.',
+    'exists' => ':attribute tidak ditemukan atau tidak dapat diakses.',
+    'in' => 'Pilihan :attribute tidak valid atau tidak dapat diakses.',
+    'date_format' => 'Format :attribute tidak valid.',
+    'after' => ':attribute harus setelah :date.',
+    'after_or_equal' => ':attribute harus pada atau setelah :date.',
+    'url' => ':attribute harus berupa URL HTTP/HTTPS yang valid.',
+    'file' => ':attribute harus berupa berkas.',
+    'mimes' => 'Tipe :attribute harus salah satu dari: :values.',
+    'decimal' => ':attribute harus memiliki :decimal angka desimal.',
+    'distinct' => ':attribute tidak boleh berulang.',
+    'min' => ['string' => ':attribute minimal :min karakter.', 'numeric' => ':attribute minimal :min.', 'array' => 'Pilih minimal :min item.', 'file' => 'Ukuran :attribute minimal :min KB.'],
+    'max' => ['string' => ':attribute maksimal :max karakter.', 'numeric' => ':attribute maksimal :max.', 'array' => 'Pilih maksimal :max item.', 'file' => 'Ukuran :attribute maksimal :max KB.'],
+    'attributes' => ['name' => 'Nama', 'email' => 'Email', 'password' => 'Kata sandi', 'workspace' => 'Workspace', 'title' => 'Judul', 'branch_id' => 'Cabang', 'recorded_at' => 'Waktu pengamatan', 'from' => 'Tanggal awal', 'to' => 'Tanggal akhir', 'sheets' => 'Sheet', 'asset' => 'Aset', 'tone' => 'Gaya bahasa'],
+];
