@@ -3,8 +3,8 @@
 Aplikasi perencanaan konten dan pemantauan performa media sosial untuk tim dengan beberapa workspace dan cabang. Folder server dan repository GitHub bernama OtakPlenger.
 
 <!-- APP-VERSION:START -->
-**Versi pencatatan:** `v0.1.1`  
-**Terakhir diperbarui:** 2026-10-20 19:49:24 WIB
+**Versi pencatatan:** `v0.1.2`  
+**Terakhir diperbarui:** 2026-10-20 19:49:43 WIB
 <!-- APP-VERSION:END -->
 
 ## Fitur utama
@@ -43,8 +43,15 @@ Ringkasan otomatis dibentuk dari file dan jenis perubahan. Ringkasan menjelaskan
 <!-- AUTO-UPDATES:START -->
 | Tanggal (WIB) | Versi | Update |
 | --- | --- | --- |
+| 2026-10-20 19:49:43 WIB | v0.1.2 | Update dokumentasi (1 file; 1 diubah). <!-- snapshot:b6a3b45c4d8dc9bb0aff4f83da630a5ab920bf61580fdc1bd2f6b7af7c061e25 --> |
 | 2026-10-20 19:49:24 WIB | v0.1.1 | Update dokumentasi, konfigurasi, tampilan dan 48 bagian lainnya (165 file; 164 ditambah, 1 diubah). <!-- snapshot:9d6e1864f01002d53eb748de11e67edaeed3819f8f0815e7554ef9480f9368e2 --> |
 | 20 Oktober 2026 | v0.1.0 | Mulai pencatatan versi; README menjelaskan aplikasi, fitur, cara menjalankan, dan riwayat perubahan. |
 <!-- AUTO-UPDATES:END -->
 
-Belum ada commit lokal sebelum pencatatan versi ini; tanggal pengembangan fitur sebelumnya belum dapat ditentukan dari Git.
+### Riwayat sebelum pencatatan versi
+
+| Tanggal (WIB) | Versi | Perubahan yang tercatat |
+| --- | --- | --- |
+| 5 September 2026 | Belum diberi versi | Snapshot aplikasi lama pada repository GitHub (`9b5bba0`, first commit). |
+
+Riwayat repository lama dipertahankan melalui merge. Kode server menjadi snapshot terbaru; tanggal commit awal bukan tanggal pembuatan semua fitur.
