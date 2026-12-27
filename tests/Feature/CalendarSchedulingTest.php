@@ -240,7 +240,7 @@ class CalendarSchedulingTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_editor_must_be_assigned_to_the_selected_branch(): void
+    public function test_admin_can_assign_any_workspace_editor_to_a_selected_branch(): void
     {
         $otherEditor = User::factory()->create(['name' => 'Other Editor']);
         $this->workspace->users()->attach($otherEditor, ['role' => 'staff']);
@@ -262,9 +262,15 @@ class CalendarSchedulingTest extends TestCase
                 'starts_on' => '2027-01-02',
             ])
             ->assertRedirect(route('calendar'))
-            ->assertSessionHasErrors('editor_id');
+            ->assertSessionHas('success');
 
-        $this->assertDatabaseCount('content_schedules', 0);
+        $this->assertDatabaseHas('content_schedules', [
+            'workspace_id' => $this->workspace->id,
+            'branch_id' => $this->branch->id,
+            'editor_id' => $otherEditor->id,
+            'google_sync_status' => 'pending',
+        ]);
+        Http::assertNothingSent();
     }
 
     public function test_staff_cannot_create_recurring_schedules(): void
@@ -522,6 +528,83 @@ class CalendarSchedulingTest extends TestCase
         $this->assertNull($schedule->google_event_id);
         $this->assertSame('2027-02-03', $schedule->ends_on->toDateString());
         Http::assertNothingSent();
+    }
+
+    public function test_manager_cannot_assign_workspace_editor_outside_the_selected_branch(): void
+    {
+        $manager = User::factory()->create(['name' => 'Calendar Manager']);
+        $otherEditor = User::factory()->create(['name' => 'Editor Cabang Lain']);
+        $this->workspace->users()->attach($manager, ['role' => 'manager']);
+        $this->workspace->users()->attach($otherEditor, ['role' => 'staff']);
+        $manager->branches()->attach($this->branch);
+        $otherBranch = Branch::create([
+            'workspace_id' => $this->workspace->id,
+            'name' => 'Cabang B',
+            'code' => 'CB',
+            'status' => 'active',
+        ]);
+        $otherEditor->branches()->attach($otherBranch);
+
+        $this->actingAs($manager)
+            ->withSession(['workspace_id' => $this->workspace->id])
+            ->from(route('calendar'))
+            ->post(route('calendar.schedules.store'), [
+                'branch_id' => $this->branch->id,
+                'editor_id' => $otherEditor->id,
+                'parity' => 'even',
+                'starts_on' => '2027-01-02',
+            ])
+            ->assertRedirect(route('calendar'))
+            ->assertSessionHasErrors('editor_id');
+
+        $this->assertDatabaseCount('content_schedules', 0);
+        Http::assertNothingSent();
+    }
+
+    public function test_admin_editor_select_lists_all_workspace_staff_once(): void
+    {
+        $otherEditor = User::factory()->create(['name' => 'Editor Cabang Lain']);
+        $this->workspace->users()->attach($otherEditor, ['role' => 'staff']);
+        $otherBranch = Branch::create([
+            'workspace_id' => $this->workspace->id,
+            'name' => 'Cabang B',
+            'code' => 'CB',
+            'status' => 'active',
+        ]);
+        $otherEditor->branches()->attach($otherBranch);
+
+        $response = $this->actingAs($this->admin)
+            ->withSession(['workspace_id' => $this->workspace->id])
+            ->get('/calendar')
+            ->assertOk();
+        $document = new \DOMDocument();
+        @$document->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($document);
+        $select = $xpath->query('//select[@id="schedule-editor"]')->item(0);
+        $this->assertInstanceOf(\DOMElement::class, $select);
+        $this->assertSame('workspace', $select->getAttribute('data-editor-scope'));
+        $options = $xpath->query('./option[@data-workspace-editor="true"]', $select);
+        $values = [];
+        foreach ($options as $option) {
+            $values[] = (int) $option->getAttribute('value');
+        }
+        sort($values);
+        $expected = [$this->editor->id, $otherEditor->id];
+        sort($expected);
+        $this->assertSame($expected, $values);
+    }
+
+    public function test_workspace_switcher_distinguishes_same_named_workspaces_by_branch_count(): void
+    {
+        $emptyWorkspace = Workspace::create(['name' => $this->workspace->name]);
+        $emptyWorkspace->users()->attach($this->admin, ['role' => 'admin']);
+
+        $this->actingAs($this->admin)
+            ->withSession(['workspace_id' => $emptyWorkspace->id])
+            ->get('/calendar')
+            ->assertOk()
+            ->assertSee('Calendar Workspace · 1 cabang')
+            ->assertSee('Calendar Workspace · 0 cabang');
     }
 
     public function test_admin_sees_schedule_inputs_even_when_google_oauth_is_not_configured(): void

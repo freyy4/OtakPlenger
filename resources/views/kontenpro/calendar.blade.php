@@ -37,15 +37,21 @@
                     </select>
                 </label>
                 <label for="schedule-editor">Editor
-                    <select id="schedule-editor" name="editor_id" data-schedule-editor required>
+                    <select id="schedule-editor" name="editor_id" data-schedule-editor data-editor-scope="{{ $isWorkspaceAdmin ? 'workspace' : 'branch' }}" required>
                         <option value="">Pilih editor</option>
-                        @foreach($scheduleBranches as $branch)
-                            @foreach($branch->users as $editor)
-                                <option value="{{ $editor->id }}" data-branch-id="{{ $branch->id }}" @selected((string) $editorValue === (string) $editor->id)>{{ $editor->name }}</option>
+                        @if($isWorkspaceAdmin)
+                            @foreach($workspaceEditors as $editor)
+                                <option value="{{ $editor->id }}" data-workspace-editor="true" @selected((string) $editorValue === (string) $editor->id)>{{ $editor->name }}</option>
                             @endforeach
-                        @endforeach
+                        @else
+                            @foreach($scheduleBranches as $branch)
+                                @foreach($branch->users as $editor)
+                                    <option value="{{ $editor->id }}" data-branch-id="{{ $branch->id }}" @selected((string) $editorValue === (string) $editor->id)>{{ $editor->name }}</option>
+                                @endforeach
+                            @endforeach
+                        @endif
                     </select>
-                    <small>Hanya anggota workspace yang punya akses ke cabang terpilih.</small>
+                    <small>{{ $isWorkspaceAdmin ? 'Admin dapat memilih semua editor staff di workspace.' : 'Hanya editor workspace yang punya akses ke cabang terpilih.' }}</small>
                 </label>
                 <label for="schedule-starts-on">Tanggal
                     <input id="schedule-starts-on" type="date" name="starts_on" value="{{ old('starts_on', $editingSchedule?->starts_on?->toDateString()) }}" required>

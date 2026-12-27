@@ -3,8 +3,8 @@
 Aplikasi perencanaan konten dan pemantauan performa media sosial untuk tim dengan beberapa workspace dan cabang. Folder server dan repository GitHub bernama OtakPlenger.
 
 <!-- APP-VERSION:START -->
-**Versi pencatatan:** `v0.1.4`  
-**Terakhir diperbarui:** 2026-12-27 23:25:04 WIB
+**Versi pencatatan:** `v0.1.5`  
+**Terakhir diperbarui:** 2026-12-28 01:40:04 WIB
 <!-- APP-VERSION:END -->
 
 ## Fitur utama
@@ -43,6 +43,7 @@ Ringkasan otomatis dibentuk dari file dan jenis perubahan. Ringkasan menjelaskan
 <!-- AUTO-UPDATES:START -->
 | Tanggal (WIB) | Versi | Update |
 | --- | --- | --- |
+| 2026-12-28 01:40:04 WIB | v0.1.5 | Update tampilan, content schedule, overview dan 1 bagian lainnya (6 file; 6 diubah). <!-- snapshot:4453be4ba5f300b7581aa0ca3e7ebcfce29178c9d15de9e694fb7cb8c66f174e --> |
 | 2026-12-27 23:25:04 WIB | v0.1.4 | Update content schedule, pengujian, tampilan (3 file; 3 diubah). <!-- snapshot:b5641b3eeb027b45c01ba705d285840fdcad41cf4a66cbd10ae2e38685ffe2df --> |
 | 2026-12-27 20:30:04 WIB | v0.1.3 | Update tampilan, content schedule, google calendar connection dan 9 bagian lainnya (19 file; 10 ditambah, 9 diubah). <!-- snapshot:fdac981362343376f62ce1b870921c7fe57c1d657cf18e4da3787f5134771834 --> |
 | 2026-10-20 19:49:43 WIB | v0.1.2 | Update dokumentasi (1 file; 1 diubah). <!-- snapshot:b6a3b45c4d8dc9bb0aff4f83da630a5ab920bf61580fdc1bd2f6b7af7c061e25 --> |

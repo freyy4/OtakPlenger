@@ -16,12 +16,12 @@ document.querySelector('[data-copy-caption]')?.addEventListener('click', async (
 const scheduleBranchSelect = document.querySelector('[data-schedule-branch]');
 const scheduleEditorSelect = document.querySelector('[data-schedule-editor]');
 if (scheduleBranchSelect && scheduleEditorSelect) {
-    const branchEditorOptions = [...scheduleEditorSelect.querySelectorAll('option[data-branch-id]')];
+    const branchEditorOptions = [...scheduleEditorSelect.querySelectorAll('option[data-branch-id], option[data-workspace-editor="true"]')];
     const filterScheduleEditors = () => {
         const branchId = scheduleBranchSelect.value;
         let currentEditorIsVisible = false;
         for (const option of branchEditorOptions) {
-            const visible = Boolean(branchId) && option.dataset.branchId === branchId;
+            const visible = Boolean(branchId) && (option.dataset.workspaceEditor === 'true' || option.dataset.branchId === branchId);
             option.hidden = !visible;
             option.disabled = !visible;
             if (visible && option.value === scheduleEditorSelect.value) currentEditorIsVisible = true;

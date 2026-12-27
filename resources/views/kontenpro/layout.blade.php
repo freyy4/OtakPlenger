@@ -4,7 +4,8 @@
 <aside class="sidebar"><a class="brand" href="{{ route('dashboard') }}"><span class="brand-icon">K</span>KONTEN<span>PRO</span></a><div class="brand-caption">Ruang kerja konten bisnis Anda</div>
 @auth
 @if(auth()->user()->workspaces()->exists())
-<form method="post" action="{{ route('workspace.switch') }}" class="workspace-switch">@csrf<label for="workspace">WORKSPACE</label><select id="workspace" name="workspace_id" aria-label="Workspace">@foreach(auth()->user()->workspaces as $w)<option value="{{ $w->id }}" @selected(session('workspace_id')==$w->id)>{{ $w->name }}</option>@endforeach</select><button class="text-button">Ganti workspace →</button></form>
+@php($workspaceOptions = auth()->user()->workspaces()->withCount('branches')->orderBy('workspaces.id')->get())
+<form method="post" action="{{ route('workspace.switch') }}" class="workspace-switch">@csrf<label for="workspace">WORKSPACE</label><select id="workspace" name="workspace_id" aria-label="Workspace">@foreach($workspaceOptions as $w)<option value="{{ $w->id }}" @selected(session('workspace_id')==$w->id)>{{ $w->name }} · {{ $w->branches_count }} cabang</option>@endforeach</select><button class="text-button">Ganti workspace →</button></form>
 @endif
 <div class="nav-label">KELOLA KONTEN</div>
 <nav>

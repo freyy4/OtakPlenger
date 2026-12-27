@@ -72,7 +72,9 @@ class ContentScheduleController extends Controller
             'parity' => ['required', 'in:even,odd'],
             'starts_on' => ['required', 'date_format:Y-m-d'],
         ]);
-        $workspaceId = app(WorkspaceContext::class)->id();
+        $workspaceContext = app(WorkspaceContext::class);
+        $workspaceId = $workspaceContext->id();
+        $workspaceRole = $workspaceContext->role();
         $syncAvailable = $calendar->configured()
             && GoogleCalendarConnection::query()->where('workspace_id', $workspaceId)->exists();
         $branch = Branch::query()->visibleTo($request->user())
@@ -83,13 +85,16 @@ class ContentScheduleController extends Controller
         if (! $branch) {
             throw ValidationException::withMessages(['branch_id' => 'Pilih cabang yang dapat Anda kelola.']);
         }
-        $editor = $branch->users()
+        $editorQuery = User::query()
             ->whereKey($data['editor_id'])
-            ->whereHas('workspaces', fn ($query) => $query->where('workspaces.id', $workspaceId))
-            ->first();
+            ->whereHas('workspaces', fn ($query) => $query->where('workspaces.id', $workspaceId)->where('workspace_user.role', 'staff'));
+        if ($workspaceRole !== 'admin') {
+            $editorQuery->whereHas('branches', fn ($query) => $query->where('branches.id', $branch->id)->where('branches.workspace_id', $workspaceId));
+        }
+        $editor = $editorQuery->first();
 
         if (! $editor instanceof User) {
-            throw ValidationException::withMessages(['editor_id' => 'Editor harus merupakan anggota workspace yang memiliki akses ke cabang terpilih.']);
+            throw ValidationException::withMessages(['editor_id' => 'Editor harus merupakan akun staff workspace; manager hanya dapat memilih editor yang terhubung ke cabang terpilih.']);
         }
         $startsOn = CarbonImmutable::createFromFormat('!Y-m-d', $data['starts_on'], 'Asia/Jakarta');
         if (! $recurrence->matchesParity($data['parity'], $startsOn)) {

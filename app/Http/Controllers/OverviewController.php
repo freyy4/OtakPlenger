@@ -7,6 +7,7 @@ use App\Models\ContentSchedule;
 use App\Models\GoogleCalendarConnection;
 use App\Models\MetricSnapshot;
 use App\Models\Post;
+use App\Models\User;
 use App\Services\GoogleCalendarApi;
 use App\Services\Metrics;
 use App\Services\RecordQuery;
@@ -46,11 +47,16 @@ class OverviewController extends Controller
 
         $workspace = app(WorkspaceContext::class);
         $workspaceId = $workspace->id();
+        $workspaceRole = $workspace->role();
+        $isWorkspaceAdmin = $workspaceRole === 'admin';
         $branches = Branch::visibleTo($r->user())->get();
         $scheduleBranches = Branch::visibleTo($r->user())
-            ->with(['users' => fn ($query) => $query->whereHas('workspaces', fn ($workspaces) => $workspaces->where('workspaces.id', $workspaceId))->orderBy('name')])
+            ->with(['users' => fn ($query) => $query->whereHas('workspaces', fn ($workspaces) => $workspaces->where('workspaces.id', $workspaceId)->where('workspace_user.role', 'staff'))->orderBy('name')])
             ->orderBy('name')
             ->get();
+        $workspaceEditors = $isWorkspaceAdmin
+            ? User::query()->whereHas('workspaces', fn ($query) => $query->where('workspaces.id', $workspaceId)->where('workspace_user.role', 'staff'))->orderBy('name')->get()
+            : collect();
         $schedules = ContentSchedule::query()->visibleTo($r->user())
             ->with(['branch', 'editor'])
             ->orderBy('starts_on')
@@ -80,9 +86,9 @@ class OverviewController extends Controller
         }
         $googleCalendarConnected = GoogleCalendarConnection::query()->where('workspace_id', $workspaceId)->exists();
         $googleCalendarConfigured = app(GoogleCalendarApi::class)->configured();
-        $canManageSchedules = in_array($workspace->role(), ['admin', 'manager'], true);
+        $canManageSchedules = in_array($workspaceRole, ['admin', 'manager'], true);
 
-        return view('kontenpro.calendar', compact('date', 'mode', 'days', 'branches', 'scheduleBranches', 'schedules', 'editingSchedule', 'googleCalendarConnected', 'googleCalendarConfigured', 'canManageSchedules'));
+        return view('kontenpro.calendar', compact('date', 'mode', 'days', 'branches', 'scheduleBranches', 'workspaceEditors', 'isWorkspaceAdmin', 'schedules', 'editingSchedule', 'googleCalendarConnected', 'googleCalendarConfigured', 'canManageSchedules'));
     }
 
     public function analytics(Request $r, RecordQuery $queries)
