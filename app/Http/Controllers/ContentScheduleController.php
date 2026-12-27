@@ -73,6 +73,8 @@ class ContentScheduleController extends Controller
             'starts_on' => ['required', 'date_format:Y-m-d'],
         ]);
         $workspaceId = app(WorkspaceContext::class)->id();
+        $syncAvailable = $calendar->configured()
+            && GoogleCalendarConnection::query()->where('workspace_id', $workspaceId)->exists();
         $branch = Branch::query()->visibleTo($request->user())
             ->where('workspace_id', $workspaceId)
             ->whereKey($data['branch_id'])
@@ -94,14 +96,6 @@ class ContentScheduleController extends Controller
             throw ValidationException::withMessages(['starts_on' => 'Tanggal mulai harus sesuai pilihan tanggal genap atau ganjil.']);
         }
 
-        if (! $calendar->configured()) {
-            throw ValidationException::withMessages(['google_calendar' => 'Google Calendar OAuth belum dikonfigurasi di server.']);
-        }
-
-        if (! GoogleCalendarConnection::query()->where('workspace_id', $workspaceId)->exists()) {
-            throw ValidationException::withMessages(['google_calendar' => 'Hubungkan Google Calendar workspace sebelum membuat jadwal.']);
-        }
-
         $attributes = [
             'workspace_id' => $workspaceId,
             'branch_id' => $branch->id,
@@ -119,6 +113,18 @@ class ContentScheduleController extends Controller
             $schedule->fill($attributes)->save();
         }
         $schedule->refresh()->load('branch');
+
+        if (! $syncAvailable) {
+            $schedule->forceFill([
+                'google_sync_status' => 'pending',
+                'google_sync_error' => null,
+            ])->save();
+            $googleStatus = $calendar->configured()
+                ? 'Google Calendar belum terhubung ke workspace.'
+                : 'OAuth Google Calendar belum dikonfigurasi.';
+
+            return redirect()->route('calendar')->with('success', 'Jadwal konten tersimpan di OtakPlenger. '.$googleStatus.' Jadwal dapat disinkronkan nanti.');
+        }
 
         try {
             $calendar->syncSchedule($schedule, $creating);

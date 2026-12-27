@@ -205,7 +205,7 @@ class CalendarSchedulingTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_schedule_creation_requires_server_oauth_configuration(): void
+    public function test_schedule_is_saved_locally_when_google_oauth_configuration_is_missing(): void
     {
         GoogleCalendarConnection::create([
             'workspace_id' => $this->workspace->id,
@@ -231,9 +231,12 @@ class CalendarSchedulingTest extends TestCase
                 'starts_on' => '2027-01-02',
             ])
             ->assertRedirect(route('calendar'))
-            ->assertSessionHasErrors('google_calendar');
+            ->assertSessionHas('success');
 
-        $this->assertDatabaseCount('content_schedules', 0);
+        $schedule = ContentSchedule::query()->firstOrFail();
+        $this->assertSame('pending', $schedule->google_sync_status);
+        $this->assertNull($schedule->google_event_id);
+        $this->assertDatabaseCount('google_calendar_connections', 1);
         Http::assertNothingSent();
     }
 
@@ -470,6 +473,76 @@ class CalendarSchedulingTest extends TestCase
         Http::assertSent(fn ($request) => $request->url() === 'https://oauth2.googleapis.com/token'
             && $request['grant_type'] === 'refresh_token'
             && $request['refresh_token'] === 'synthetic-refresh-token');
+    }
+
+    public function test_admin_can_store_schedule_in_otakplenger_without_google_oauth_credentials(): void
+    {
+        config([
+            'services.google_calendar.client_id' => null,
+            'services.google_calendar.client_secret' => null,
+            'services.google_calendar.redirect_uri' => null,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->withSession(['workspace_id' => $this->workspace->id])
+            ->from(route('calendar'))
+            ->post(route('calendar.schedules.store'), [
+                'branch_id' => $this->branch->id,
+                'editor_id' => $this->editor->id,
+                'parity' => 'even',
+                'starts_on' => '2027-01-02',
+            ])
+            ->assertRedirect(route('calendar'))
+            ->assertSessionHas('success');
+
+        $schedule = ContentSchedule::query()->firstOrFail();
+        $this->assertSame('pending', $schedule->google_sync_status);
+        $this->assertNull($schedule->google_event_id);
+        $this->assertSame('2027-02-02', $schedule->ends_on->toDateString());
+        $this->assertDatabaseCount('google_calendar_connections', 0);
+        Http::assertNothingSent();
+    }
+
+    public function test_admin_can_store_schedule_locally_before_workspace_google_calendar_is_connected(): void
+    {
+        $this->actingAs($this->admin)
+            ->withSession(['workspace_id' => $this->workspace->id])
+            ->from(route('calendar'))
+            ->post(route('calendar.schedules.store'), [
+                'branch_id' => $this->branch->id,
+                'editor_id' => $this->editor->id,
+                'parity' => 'odd',
+                'starts_on' => '2027-01-03',
+            ])
+            ->assertRedirect(route('calendar'))
+            ->assertSessionHas('success');
+
+        $schedule = ContentSchedule::query()->firstOrFail();
+        $this->assertSame('pending', $schedule->google_sync_status);
+        $this->assertNull($schedule->google_event_id);
+        $this->assertSame('2027-02-03', $schedule->ends_on->toDateString());
+        Http::assertNothingSent();
+    }
+
+    public function test_admin_sees_schedule_inputs_even_when_google_oauth_is_not_configured(): void
+    {
+        config([
+            'services.google_calendar.client_id' => null,
+            'services.google_calendar.client_secret' => null,
+            'services.google_calendar.redirect_uri' => null,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->withSession(['workspace_id' => $this->workspace->id])
+            ->get('/calendar')
+            ->assertOk()
+            ->assertSee('Tanggal genap/ganjil')
+            ->assertSee('name="parity"', false)
+            ->assertSee('name="editor_id"', false)
+            ->assertSee('name="starts_on"', false)
+            ->assertSee('name="branch_id"', false)
+            ->assertSee('Buat jadwal')
+            ->assertSee('Google Calendar belum terhubung');
     }
 
     public function test_connected_calendar_page_exposes_required_schedule_inputs(): void
