@@ -8,7 +8,7 @@
 @endif
 <div class="nav-label">KELOLA KONTEN</div>
 <nav>
-@foreach([['dashboard','Dashboard','◈',null],['calendar','Kalender Konten','▦',null],['records.index','Ide Konten','✧','ideas'],['records.index','Jadwal Posting','▤','posts'],['analytics','Analitik','↗',null],['records.index','Cabang','⌂','branches'],['records.index','Booster & Live','◉','boosters'],['social.index','Integrasi Medsos','⇄',null],['export','Ekspor Excel','↓',null]] as [$route,$label,$icon,$param])
+@foreach([['dashboard','Dashboard','◈',null],['calendar','Penjadwalan Konten','▦',null],['records.index','Ide Konten','✧','ideas'],['records.index','Jadwal Posting','▤','posts'],['analytics','Analitik','↗',null],['records.index','Cabang','⌂','branches'],['records.index','Booster & Live','◉','boosters'],['social.index','Integrasi Medsos','⇄',null],['export','Ekspor Excel','↓',null]] as [$route,$label,$icon,$param])
 <a class="{{ request()->routeIs($route) && (!$param || request()->route('module')===$param) ? 'active':'' }}" href="{{ route($route,$param) }}"><span>{{ $icon }}</span>{{ $label }}</a>
 @endforeach
 @if(app(\App\Services\WorkspaceContext::class)->role()==='admin')<a href="{{ route('members') }}"><span>♙</span>Anggota & Akses</a>@endif

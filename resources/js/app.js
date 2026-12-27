@@ -12,3 +12,23 @@ document.querySelector('[data-copy-caption]')?.addEventListener('click', async (
     const status = document.querySelector('#copy-status');
     try { await navigator.clipboard.writeText(text); status.textContent = 'Hasil disalin.'; } catch { status.textContent = 'Salin manual dari kolom hasil; clipboard tidak tersedia.'; }
 });
+
+const scheduleBranchSelect = document.querySelector('[data-schedule-branch]');
+const scheduleEditorSelect = document.querySelector('[data-schedule-editor]');
+if (scheduleBranchSelect && scheduleEditorSelect) {
+    const branchEditorOptions = [...scheduleEditorSelect.querySelectorAll('option[data-branch-id]')];
+    const filterScheduleEditors = () => {
+        const branchId = scheduleBranchSelect.value;
+        let currentEditorIsVisible = false;
+        for (const option of branchEditorOptions) {
+            const visible = Boolean(branchId) && option.dataset.branchId === branchId;
+            option.hidden = !visible;
+            option.disabled = !visible;
+            if (visible && option.value === scheduleEditorSelect.value) currentEditorIsVisible = true;
+        }
+        if (scheduleEditorSelect.value && !currentEditorIsVisible) scheduleEditorSelect.value = '';
+        scheduleEditorSelect.disabled = !branchId || branchEditorOptions.every(option => option.disabled);
+    };
+    scheduleBranchSelect.addEventListener('change', filterScheduleEditors);
+    filterScheduleEditors();
+}

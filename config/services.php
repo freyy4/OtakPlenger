@@ -5,6 +5,11 @@ return [
     'gemini' => ['key' => env('GEMINI_API_KEY'), 'model' => env('GEMINI_MODEL')],
     'tiktok' => ['provider' => env('TIKTOK_METRICS_PROVIDER', 'apify'), 'client_id' => env('TIKTOK_CLIENT_KEY'), 'client_secret' => env('TIKTOK_CLIENT_SECRET'), 'redirect_uri' => env('TIKTOK_REDIRECT_URI')],
     'instagram' => ['client_id' => env('INSTAGRAM_CLIENT_ID'), 'client_secret' => env('INSTAGRAM_CLIENT_SECRET'), 'version' => env('INSTAGRAM_GRAPH_VERSION')],
+    'google_calendar' => [
+        'client_id' => env('GOOGLE_CALENDAR_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CALENDAR_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_CALENDAR_REDIRECT_URI'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

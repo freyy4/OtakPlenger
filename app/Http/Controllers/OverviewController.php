@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Models\ContentSchedule;
+use App\Models\GoogleCalendarConnection;
 use App\Models\MetricSnapshot;
 use App\Models\Post;
+use App\Services\GoogleCalendarApi;
 use App\Services\Metrics;
 use App\Services\RecordQuery;
+use App\Services\WorkspaceContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -40,7 +44,45 @@ class OverviewController extends Controller
             $days[] = ['date' => $day, 'posts' => $posts->filter(fn ($p) => $p->scheduled_at->timezone('Asia/Jakarta')->toDateString() === $day->toDateString()), 'lives' => $lives->filter(fn ($p) => $p->starts_at->timezone('Asia/Jakarta')->toDateString() === $day->toDateString())];
         }
 
-        return view('kontenpro.calendar', compact('date', 'mode', 'days') + ['branches' => Branch::visibleTo($r->user())->get()]);
+        $workspace = app(WorkspaceContext::class);
+        $workspaceId = $workspace->id();
+        $branches = Branch::visibleTo($r->user())->get();
+        $scheduleBranches = Branch::visibleTo($r->user())
+            ->with(['users' => fn ($query) => $query->whereHas('workspaces', fn ($workspaces) => $workspaces->where('workspaces.id', $workspaceId))->orderBy('name')])
+            ->orderBy('name')
+            ->get();
+        $schedules = ContentSchedule::query()->visibleTo($r->user())
+            ->with(['branch', 'editor'])
+            ->orderBy('starts_on')
+            ->limit(100)
+            ->get();
+        $calendarSchedules = ContentSchedule::query()->visibleTo($r->user())
+            ->with(['branch', 'editor'])
+            ->whereDate('starts_on', '<=', $end->toDateString())
+            ->whereDate('ends_on', '>=', $start->toDateString())
+            ->get();
+        foreach ($days as &$day) {
+            $currentDate = $day['date'];
+            $dayNumberIsEven = $currentDate->day % 2 === 0;
+            $day['schedules'] = $calendarSchedules->filter(fn ($schedule) =>
+                $schedule->starts_on->toDateString() <= $currentDate->toDateString()
+                && $schedule->ends_on->toDateString() >= $currentDate->toDateString()
+                && ($schedule->parity === 'even') === $dayNumberIsEven
+            )->values();
+        }
+        unset($day);
+        $editingSchedule = null;
+        if ($r->filled('edit_schedule')) {
+            $editingSchedule = ContentSchedule::query()->visibleTo($r->user())
+                ->with(['branch', 'editor'])
+                ->findOrFail($r->integer('edit_schedule'));
+            Gate::authorize('update', $editingSchedule);
+        }
+        $googleCalendarConnected = GoogleCalendarConnection::query()->where('workspace_id', $workspaceId)->exists();
+        $googleCalendarConfigured = app(GoogleCalendarApi::class)->configured();
+        $canManageSchedules = in_array($workspace->role(), ['admin', 'manager'], true);
+
+        return view('kontenpro.calendar', compact('date', 'mode', 'days', 'branches', 'scheduleBranches', 'schedules', 'editingSchedule', 'googleCalendarConnected', 'googleCalendarConfigured', 'canManageSchedules'));
     }
 
     public function analytics(Request $r, RecordQuery $queries)

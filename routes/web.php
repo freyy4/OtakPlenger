@@ -3,7 +3,9 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaptionController;
 use App\Http\Controllers\ContentImportController;
+use App\Http\Controllers\ContentScheduleController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\GoogleCalendarConnectionController;
 use App\Http\Controllers\OverviewController;
 use App\Http\Controllers\RecordController;
 use App\Http\Controllers\SocialController;
@@ -34,6 +36,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/content-import', [ContentImportController::class, 'store'])->middleware('throttle:5,1')->name('content-import.store');
         Route::get('/dashboard', [OverviewController::class, 'dashboard'])->name('dashboard');
         Route::get('/calendar', [OverviewController::class, 'calendar'])->name('calendar');
+        Route::post('/calendar/google/connect', [GoogleCalendarConnectionController::class, 'connect'])->name('calendar.google.connect');
+        Route::get('/calendar/google/callback', [GoogleCalendarConnectionController::class, 'callback'])->name('calendar.google.callback');
+        Route::post('/calendar/schedules', [ContentScheduleController::class, 'store'])->name('calendar.schedules.store');
+        Route::put('/calendar/schedules/{schedule}', [ContentScheduleController::class, 'update'])->name('calendar.schedules.update');
+        Route::post('/calendar/schedules/{schedule}/sync', [ContentScheduleController::class, 'sync'])->name('calendar.schedules.sync');
+        Route::delete('/calendar/schedules/{schedule}', [ContentScheduleController::class, 'destroy'])->name('calendar.schedules.destroy');
         Route::get('/analytics', [OverviewController::class, 'analytics'])->name('analytics');
         Route::get('/members', [WorkspaceController::class, 'members'])->name('members');
         Route::post('/members', [WorkspaceController::class, 'saveMember'])->name('members.save');
